@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Bienvenida a Estambul</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@800&display=swap" />
+  <style>
+   * {
+    box-sizing: border-box;
+   }
+   html,
+   body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0829ed;
+   }
+   #stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 3040px;
+    height: 360px;
+    transform-origin: top left;
+    background: url("Estambul Nombres.png") center/100% 100% no-repeat;
+   }
+   #slot {
+    position: absolute;
+    left: 310px;
+    top: 0;
+    width: 1139px;
+    height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+   }
+   #name {
+    font-family: "Open Sans", sans-serif;
+    font-weight: 800;
+    font-size: 202px;
+    line-height: 1.1;
+    color: #fff;
+    white-space: nowrap;
+    flex: none;
+   }
+  </style>
+ </head>
+ <body>
+  <main id="stage">
+   <div id="slot"><span id="name">Sebastián</span></div>
+  </main>
+  <script>
+   // Reemplaza esta lista por los nombres definitivos.
+   const nombres = [
+    "Sebastián",
+    "Mariana",
+    "Alejandro",
+    "Daniela",
+    "Valentina",
+    "Andrés",
+    "Carolina",
+    "Santiago",
+    "Isabella",
+    "Juan Pablo",
+    "Catalina",
+    "Gabriela",
+    "Danna",
+    "María Fernanda",
+    "Cristian"
+   ];
+   const intervalo = 3000; // Milisegundos por nombre.
+   const stage = document.getElementById("stage"),
+    slot = document.getElementById("slot"),
+    nameEl = document.getElementById("name");
+   let index = -1;
+   let bolsa = [];
+   function siguiente() {
+    if (!bolsa.length) {
+     bolsa = nombres.map((_, i) => i);
+     for (let i = bolsa.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [bolsa[i], bolsa[j]] = [bolsa[j], bolsa[i]];
+     }
+     if (bolsa.length > 1 && bolsa[bolsa.length - 1] === index) {
+      [bolsa[0], bolsa[bolsa.length - 1]] = [bolsa[bolsa.length - 1], bolsa[0]];
+     }
+    }
+    index = bolsa.pop();
+    show();
+   }
+   function resize() {
+    stage.style.transform = `scale(${window.innerWidth / 3040}, ${window.innerHeight / 360})`;
+   }
+   function fit() {
+    let size = 202;
+    nameEl.style.fontSize = size + "px";
+    while ((nameEl.offsetWidth > slot.clientWidth - 12 || nameEl.offsetHeight > slot.clientHeight - 12) && size > 1) {
+     nameEl.style.fontSize = --size + "px";
+    }
+   }
+   function show() {
+    nameEl.textContent = nombres[index];
+    fit();
+   }
+   window.addEventListener("resize", resize);
+   resize();
+   siguiente();
+   if (document.fonts) {
+    document.fonts.ready.then(fit);
+    document.fonts
+     .load('800 202px "Open Sans"')
+     .then(fit)
+     .catch(() => {});
+   }
+   setInterval(siguiente, intervalo);
+  </script>
+ </body>
+</html>
